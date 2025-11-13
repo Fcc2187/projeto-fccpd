@@ -1,0 +1,27 @@
+services:
+  servico-a:
+    build: ./servico-A_usuarios
+    container_name: servico_a
+    networks:
+      - minha-rede-gateway
+
+  servico-b:
+    build: ./servico-B_pedidos
+    container_name: servico_b
+    networks:
+      - minha-rede-gateway
+
+  gateway:
+    build: ./gateway_nginx
+    container_name: gateway
+    ports:
+      - "80:80"
+    networks:
+      - minha-rede-gateway
+    depends_on:
+      - servico-a
+      - servico-b
+
+networks:
+  minha-rede-gateway:
+    driver: bridge

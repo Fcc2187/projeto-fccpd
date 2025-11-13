@@ -1,0 +1,56 @@
+# Versão do Docker Compose
+version: '3.8'
+
+# Definição dos nossos 3 serviços
+services:
+  
+  # 1. Serviço WEB (Nossa aplicação Flask)
+  web:
+    build: ./web-app                  # Constrói a imagem a partir do Dockerfile na pasta web-app
+    container_name: meu-web
+    ports:
+      - "5000:5000"                   # Publica a porta 5000 do container na porta 5000 do PC
+    environment:
+      # Passa as variáveis de ambiente para a aplicação
+      - REDIS_HOST=meu-cache          # O nome do serviço 'cache'
+      - DB_HOST=meu-db                # O nome do serviço 'db'
+      - DB_USER=postgres
+      - DB_PASSWORD=minha_senha_segura
+      - DB_NAME=meu_banco
+    networks:
+      - minha-rede-app                # Conecta na nossa rede customizada
+    depends_on:
+      - db                            # (Requisito) Espera o 'db' iniciar ANTES de iniciar o 'web'
+      - cache                         # (Requisito) Espera o 'cache' iniciar ANTES de iniciar o 'web'
+
+  # 2. Serviço DB (PostgreSQL)
+  db:
+    image: postgres:15-alpine         # Usa uma imagem oficial do Docker Hub
+    container_name: meu-db
+    volumes:
+      - meu-db-data:/var/lib/postgresql/data # (Bônus) Usa um volume para persistir os dados
+    environment:
+      # Variáveis de ambiente exigidas pela imagem do Postgres
+      - POSTGRES_DB=meu_banco
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=minha_senha_segura
+    networks:
+      - minha-rede-app
+
+  # 3. Serviço CACHE (Redis)
+  cache:
+    image: redis:7-alpine             # Usa uma imagem oficial do Docker Hub
+    container_name: meu-cache
+    networks:
+      - minha-rede-app
+
+# Definição da Rede (Requisito)
+# Todos os serviços aqui dentro conseguem se "enxergar" pelo nome
+networks:
+  minha-rede-app:
+    driver: bridge                    # Rede interna padrão
+
+# Definição do Volume (Bônus)
+volumes:
+  meu-db-data:
+    driver: local                     # Volume gerenciado pelo Docker

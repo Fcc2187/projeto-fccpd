@@ -1,0 +1,29 @@
+services:
+  # Microsserviço A (Provedor)
+  servico-a:
+    build: ./servico-A_usuarios
+    container_name: servico_a
+    networks:
+      - minha-rede-microsservicos
+
+  # Microsserviço B (Consumidor)
+  servico-b:
+    build: ./servico-B_processador
+    container_name: servico_b
+    networks:
+      - minha-rede-microsservicos
+    ports:
+      # Expõe a porta 5002 do Serviço B para o nosso PC
+      - "5002:5002"
+    environment:
+      # A mágica da comunicação:
+      # O Serviço B vai procurar o Serviço A no endereço 'http://servico-a:5001'
+      # 'servico-a' é o nome do serviço, que o Docker resolve como DNS.
+      - SERVICO_A_URL=http://servico-a:5001
+    depends_on:
+      - servico-a
+
+# Rede que permite os containers se comunicarem pelo nome
+networks:
+  minha-rede-microsservicos:
+    driver: bridge
